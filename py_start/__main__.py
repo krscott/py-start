@@ -75,12 +75,12 @@ class EnvAction(argparse.Action):
         elif env_var:
             help += f" (env: {env_var})"
 
-        if env_var and env_var in os.environ:
-            default = os.environ[env_var]
-            if default == "":
-                default = None
-            elif nargs == 0:
-                default = default.lower() not in {"0", "false", "no", "off"}
+        # An empty env var counts as unset.
+        if env_var and (env_value := os.environ.get(env_var)):
+            if nargs == 0:
+                default = env_value.lower() not in {"0", "false", "no", "off"}
+            else:
+                default = env_value
 
         if default is not None or nargs == 0:
             required = False
