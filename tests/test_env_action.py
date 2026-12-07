@@ -93,7 +93,7 @@ def test_env_action_boolean_flag_false_values(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Test that common false-like env values disable boolean flags."""
-    for value in ["", "0", "false", "no", "off"]:
+    for value in ["0", "false", "no", "off"]:
         monkeypatch.setenv("VERBOSE", value)
         parser = argparse.ArgumentParser()
         parser.add_argument(
@@ -105,10 +105,7 @@ def test_env_action_boolean_flag_false_values(
         )
 
         args = parser.parse_args([])
-        if value == "":
-            assert args.verbose is None
-        else:
-            assert args.verbose is False
+        assert args.verbose is False
 
 
 def test_env_action_default(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -150,11 +147,11 @@ def test_env_action_default(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.parametrize(
     ("default", "nargs"),
-    [("default_value", None), (True, 0)],
-    ids=["value", "flag"],
+    [("default_value", None), (True, 0), (None, 0)],
+    ids=["value", "flag", "flag-without-default"],
 )
 def test_env_action_empty_env_keeps_default(
-    monkeypatch: pytest.MonkeyPatch, default: str | bool, nargs: int | None
+    monkeypatch: pytest.MonkeyPatch, default: str | bool | None, nargs: int | None
 ) -> None:
     """Test that an empty env var falls back to the option's default."""
     monkeypatch.setenv("TEST_EMPTY_VAR", "")
