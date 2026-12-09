@@ -51,12 +51,12 @@ affected module in `pyproject.toml`.
 | Mypy | `python -m mypy .` |
 | Tests | `python -m pytest` |
 
+Both type checkers must pass. Keep any necessary type-checking exceptions narrow
+and explain why they are needed.
+
 The pre-commit hook, enabled by `just init`, rejects unformatted staged files
 and needs the dev shell's formatters. Commit with `nix develop -c git commit ...`
 outside the shell, and fix rejected files with `just format`.
-
-Both type checkers must pass. Keep any necessary type-checking exceptions narrow
-and explain why they are needed.
 
 Use pytest fixtures for setup and teardown. Minimize mocks.
 

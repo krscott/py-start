@@ -28,8 +28,9 @@ just init
 ```
 
 The hook checks that staged files are formatted and blocks the commit if they
-are not. Run `just format`, then stage the changes. Commit from the dev shell,
-since the hook needs black and isort for Python files.
+are not. Run `just format`, then stage the changes. The hook needs black and
+isort for Python files, so commit from the dev shell or activated venv, or use
+`nix develop -c git commit ...`.
 
 Nix supplies runtime and development dependencies. On first use, the shell
 creates a separate `.venv` for the checkout and installs only the local project

@@ -89,7 +89,7 @@ status=0
 
 if ((${#python_files[@]} > 0)); then
     python -c 'import black, isort' 2>/dev/null ||
-        fatal "Python files need black and isort. Run this inside 'nix develop'."
+        fatal "Python files need black and isort. Run this from 'nix develop' or a venv with the dev extra."
     if [[ -n $check ]]; then
         python -m isort --check-only -- "${python_files[@]}" || status=1
         python -m black --check -- "${python_files[@]}" || status=1
