@@ -22,6 +22,16 @@ Start nix dev shell
 nix develop
 ```
 
+Enable the pre-commit hook after cloning:
+```
+just init
+```
+
+The hook checks that staged files are formatted and blocks the commit if they
+are not. Run `just format`, then stage the changes. The hook needs black and
+isort for Python files, so commit from the dev shell or activated venv, or use
+`nix develop -c git commit ...`.
+
 Nix supplies runtime and development dependencies. On first use, the shell
 creates a separate `.venv` for the checkout and installs only the local project
 in editable mode, without resolving or downloading Python packages.
@@ -41,12 +51,13 @@ Nix is optional. For manual setup, install Python 3.12 or newer and Just, then:
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[dev]'
+just init
 just check
 ```
 
 The dev extra includes the Python pyright wrapper, which provides the `pyright`
-command and may download Node and pyright on first use. `just format` skips Nix
-formatting when Nix is absent and shell formatting when shfmt is absent.
+command and may download Node and pyright on first use. `just format` and the
+pre-commit hook skip Nix and shell files when nixfmt or shfmt is not installed.
 
 ## Python compatibility
 
