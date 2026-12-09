@@ -93,7 +93,7 @@ def test_env_action_boolean_flag_false_values(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Test that common false-like env values disable boolean flags."""
-    for value in ["", "0", "false", "no", "off"]:
+    for value in ["0", "false", "no", "off"]:
         monkeypatch.setenv("VERBOSE", value)
         parser = argparse.ArgumentParser()
         parser.add_argument(
@@ -105,10 +105,7 @@ def test_env_action_boolean_flag_false_values(
         )
 
         args = parser.parse_args([])
-        if value == "":
-            assert args.verbose is None
-        else:
-            assert args.verbose is False
+        assert args.verbose is False
 
 
 def test_env_action_default(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -146,3 +143,46 @@ def test_env_action_default(monkeypatch: pytest.MonkeyPatch) -> None:
     # Test with command line overriding both
     args = parser.parse_args(["--test-option", "cli_value"])
     assert args.test_option == "cli_value"
+
+
+@pytest.mark.parametrize(
+    ("default", "nargs"),
+    [("default_value", None), (True, 0), (None, 0)],
+    ids=["value", "flag", "flag-without-default"],
+)
+def test_env_action_empty_env_keeps_default(
+    monkeypatch: pytest.MonkeyPatch, default: str | bool | None, nargs: int | None
+) -> None:
+    """Test that an empty env var falls back to the option's default."""
+    monkeypatch.setenv("TEST_EMPTY_VAR", "")
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--test-option",
+        action=EnvAction,
+        env_var="TEST_EMPTY_VAR",
+        default=default,
+        nargs=nargs,
+        help="Test option",
+    )
+
+    assert parser.parse_args([]).test_option == default
+
+
+def test_env_action_empty_env_without_default_is_required(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Test that an empty env var does not satisfy a required option."""
+    monkeypatch.setenv("TEST_EMPTY_VAR", "")
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--test-option",
+        action=EnvAction,
+        env_var="TEST_EMPTY_VAR",
+        help="Test option",
+    )
+
+    with pytest.raises(SystemExit):
+        parser.parse_args([])
+    assert "required: --test-option" in capsys.readouterr().err
