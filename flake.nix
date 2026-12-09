@@ -50,6 +50,8 @@
                 pythonDev
                 pkgs.pyright
                 pkgs.just
+                pkgs.nixfmt
+                pkgs.shfmt
               ];
               inherit text;
             }
@@ -83,6 +85,9 @@
               pythonDev
               pkgs.pyright
               pkgs.nodejs # For missing libatomic in some environments
+              pkgs.just
+              pkgs.nixfmt
+              pkgs.shfmt
             ];
             packages = [ pkgs.python3.pkgs.venvShellHook ];
             venvDir = ".venv";

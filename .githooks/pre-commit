@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
+# Check that the staged content is formatted, without changing any files.
 set -euo pipefail
 
-if command -v just >/dev/null; then
-    exec just pre-commit
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+declare -a files
+mapfile -d '' -t files < <(git diff --cached --name-only --diff-filter=ACMR -z)
+if ((${#files[@]} == 0)); then
+    exit 0
 fi
+
+# Check a copy of the index, which also covers partially staged files and
+# `git commit <path>`. pyproject.toml carries the formatter settings.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git checkout-index --prefix="$tmp/" -- pyproject.toml "${files[@]}"
+
+cd "$tmp"
+"$root/scripts/format.sh" --check -- "${files[@]}"

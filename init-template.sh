@@ -2,25 +2,25 @@
 set -eu
 
 if [ $# -ne 1 ]; then
-	echo "Usage: $(basename "$0") PROJ_NAME"
-	exit 1
+    echo "Usage: $(basename "$0") PROJ_NAME"
+    exit 1
 fi
 
 proj="$1"
 
 case "$proj" in
 "" | [!A-Za-z]* | *[!A-Za-z0-9_-]*)
-	echo "Invalid project name: $proj"
-	echo "Use ASCII letters, numbers, '-' or '_', starting with a letter."
-	exit 1
-	;;
+    echo "Invalid project name: $proj"
+    echo "Use ASCII letters, numbers, '-' or '_', starting with a letter."
+    exit 1
+    ;;
 esac
 
 cd "$(dirname "$(readlink -f -- "$0")")"
 
 if test -n "$(git status --porcelain)"; then
-	echo "Git is dirty. Commit or stash changes."
-	exit 2
+    echo "Git is dirty. Commit or stash changes."
+    exit 2
 fi
 
 # Generate project name variations for different contexts:
@@ -34,13 +34,13 @@ proj_underscore=$(echo "$proj" | tr '-' '_')
 proj_upper=$(echo "$proj_flat" | tr '[:lower:]' '[:upper:]')
 
 for file in $(git ls-files | grep -v 'init-template.sh'); do
-	if [ -e "$file" ]; then
-		echo "Processing: $file"
-		sed -i "s/pystart/$proj_flat/g" "$file"
-		sed -i "s/py-start/$proj_hyphen/g" "$file"
-		sed -i "s/py_start/$proj_underscore/g" "$file"
-		sed -i "s/PYSTART/$proj_upper/g" "$file"
-	fi
+    if [ -e "$file" ]; then
+        echo "Processing: $file"
+        sed -i "s/pystart/$proj_flat/g" "$file"
+        sed -i "s/py-start/$proj_hyphen/g" "$file"
+        sed -i "s/py_start/$proj_underscore/g" "$file"
+        sed -i "s/PYSTART/$proj_upper/g" "$file"
+    fi
 done
 
 echo "Renaming files"
@@ -58,15 +58,15 @@ echo "Removing LICENSE - visit https://choosealicense.com to get a new one"
 rm LICENSE
 
 if git config user.name >/dev/null; then
-	git add .
-	git commit -m "Init template"
+    git add .
+    git commit -m "Init template"
 
-	if command -v nix >/dev/null 2>&1; then
-		echo "Updating flake inputs"
-		nix flake update
-		git add flake.lock
-		if ! git diff --cached --quiet -- flake.lock; then
-			git commit -m "Update flake inputs"
-		fi
-	fi
+    if command -v nix >/dev/null 2>&1; then
+        echo "Updating flake inputs"
+        nix flake update
+        git add flake.lock
+        if ! git diff --cached --quiet -- flake.lock; then
+            git commit -m "Update flake inputs"
+        fi
+    fi
 fi
