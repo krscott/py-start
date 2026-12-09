@@ -18,7 +18,7 @@ check: lint test
 # Format files, or all tracked files when none are given.
 [no-cd]
 format *files:
-    "{{ justfile_directory() }}/scripts/format.sh" "$@"
+    {{ quote(justfile_directory() / "scripts" / "format.sh") }} "$@"
 
 # Prepare this checkout after cloning.
 init: install-hooks
